@@ -68,4 +68,78 @@ public class ClaveIntegracionHttpTests : HttpIntegrationTestBase
         UsarToken(TokenHelper.ParaSucursal(mia.Id));
         (await Client.PostAsync($"{Base}/clave?sucursalId={otra.Id}", null)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    private async Task<HttpResponseMessage> ConexionAsync(string? clave)
+    {
+        SinToken();
+        var req = new HttpRequestMessage(HttpMethod.Get, "/api/integracion/conexion");
+        if (clave is not null) req.Headers.Add("X-Api-Key", clave);
+        return await Client.SendAsync(req);
+    }
+
+    [Fact]
+    public async Task Con_la_clave_se_ve_la_sucursal_de_la_clave()
+    {
+        var s = await SeedHelper.SeedSucursalAsync(Db);
+        var clave = (await GenerarAsync(s.Id)).Clave;
+
+        var r = await ConexionAsync(clave);
+        r.StatusCode.Should().Be(HttpStatusCode.OK);
+        var conexion = await r.Content.ReadFromJsonAsync<ConexionIntegracionDto>();
+        conexion!.SucursalId.Should().Be(s.Id);
+        conexion.Nombre.Should().Be(s.Nombre);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("tk_inventada")]
+    [InlineData("cualquier cosa")]
+    public async Task Sin_clave_o_con_una_inventada_responde_401(string? clave) =>
+        (await ConexionAsync(clave)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+    [Fact]
+    public async Task Generar_otra_clave_deja_sin_efecto_la_anterior()
+    {
+        var s = await SeedHelper.SeedSucursalAsync(Db);
+        var vieja = (await GenerarAsync(s.Id)).Clave;
+        var nueva = (await GenerarAsync(s.Id)).Clave;
+        (await ConexionAsync(vieja)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await ConexionAsync(nueva)).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Revocar_corta_la_conexion_y_el_estado_queda_desconectado()
+    {
+        var s = await SeedHelper.SeedSucursalAsync(Db);
+        var clave = (await GenerarAsync(s.Id)).Clave;
+        (await Client.DeleteAsync($"{Base}/clave?sucursalId={s.Id}")).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ConexionAsync(clave)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        UsarToken(TokenHelper.ParaSucursal(s.Id));
+        (await Client.GetFromJsonAsync<ClaveIntegracionEstadoDto>($"{Base}?sucursalId={s.Id}"))!.Conectada.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("/api/turnos")]
+    [InlineData("/api/clientes")]
+    [InlineData("/api/servicios")]
+    public async Task La_clave_no_sirve_para_las_direcciones_del_personal(string url)
+    {
+        var s = await SeedHelper.SeedSucursalAsync(Db);
+        var clave = (await GenerarAsync(s.Id)).Clave;
+        SinToken();
+        var req = new HttpRequestMessage(HttpMethod.Get, url);
+        req.Headers.Add("X-Api-Key", clave);
+        (await Client.SendAsync(req)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Usar_la_clave_registra_el_ultimo_uso()
+    {
+        var s = await SeedHelper.SeedSucursalAsync(Db);
+        var clave = (await GenerarAsync(s.Id)).Clave;
+        await ConexionAsync(clave);
+        var guardada = await Db.ClavesIntegracion.AsNoTracking().SingleAsync(c => c.SucursalId == s.Id);
+        guardada.UltimoUsoUtc.Should().NotBeNull();
+    }
 }

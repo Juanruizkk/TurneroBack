@@ -1,5 +1,6 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -71,7 +72,9 @@ builder.Services
                 return Task.CompletedTask;
             }
         };
-    });
+    })
+    // Clave de integración (PentaBot): solo en las direcciones que la piden explícitamente
+    .AddScheme<AuthenticationSchemeOptions, ClaveIntegracionAuthHandler>(ClaveIntegracionAuthHandler.Esquema, null);
 
 builder.Services.AddAuthorization();
 
