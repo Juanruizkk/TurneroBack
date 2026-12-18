@@ -39,6 +39,7 @@ public class AppDbContext : DbContext
 
     // ─── Mercado Pago OAuth ───────────────────────────────────────────────────
     public DbSet<SucursalMercadoPago> SucursalMercadoPagos => Set<SucursalMercadoPago>();
+    public DbSet<ClaveIntegracion> ClavesIntegracion => Set<ClaveIntegracion>();
 
     // ─── Notificaciones ──────────────────────────────────────────────────────
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();

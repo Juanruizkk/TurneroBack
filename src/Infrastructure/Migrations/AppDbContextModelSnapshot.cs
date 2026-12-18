@@ -183,6 +183,50 @@ namespace TurneroApp.Infrastructure.Migrations
                     b.ToTable("caja_sesiones", (string)null);
                 });
 
+            modelBuilder.Entity("TurneroApp.Domain.Entities.ClaveIntegracion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClaveHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("FechaCreacionUtc")
+                        .HasColumnType("timestamptz");
+
+                    b.Property<string>("Proveedor")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime?>("RevocadaUtc")
+                        .HasColumnType("timestamptz");
+
+                    b.Property<Guid>("SucursalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UltimoUsoUtc")
+                        .HasColumnType("timestamptz");
+
+                    b.Property<string>("Ultimos4")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClaveHash")
+                        .IsUnique();
+
+                    b.HasIndex("SucursalId", "Proveedor")
+                        .IsUnique()
+                        .HasFilter("\"RevocadaUtc\" IS NULL");
+
+                    b.ToTable("clave_integracion", (string)null);
+                });
+
             modelBuilder.Entity("TurneroApp.Domain.Entities.Cliente", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1127,6 +1171,17 @@ namespace TurneroApp.Infrastructure.Migrations
                     b.Navigation("UsuarioApertura");
 
                     b.Navigation("UsuarioCierre");
+                });
+
+            modelBuilder.Entity("TurneroApp.Domain.Entities.ClaveIntegracion", b =>
+                {
+                    b.HasOne("TurneroApp.Domain.Entities.Sucursal", "Sucursal")
+                        .WithMany()
+                        .HasForeignKey("SucursalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sucursal");
                 });
 
             modelBuilder.Entity("TurneroApp.Domain.Entities.Cliente", b =>
