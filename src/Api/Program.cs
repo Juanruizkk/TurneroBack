@@ -86,6 +86,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // ─── Repositories ────────────────────────────────────────────────────────────
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<ISucursalRepository, SucursalRepository>();
+builder.Services.AddScoped<IClaveIntegracionRepository, ClaveIntegracionRepository>();
 builder.Services.AddScoped<IServicioRepository, ServicioRepository>();
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<ITurnoRepository, TurnoRepository>();
@@ -102,6 +103,7 @@ builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
 
 // ─── Application Services ────────────────────────────────────────────────────
 builder.Services.AddScoped<SucursalService>();
+builder.Services.AddScoped<ClaveIntegracionService>();
 builder.Services.AddScoped<ServicioService>();
 builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<TurnoService>(sp =>
