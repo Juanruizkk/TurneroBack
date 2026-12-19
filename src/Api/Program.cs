@@ -107,6 +107,7 @@ builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
 // ─── Application Services ────────────────────────────────────────────────────
 builder.Services.AddScoped<SucursalService>();
 builder.Services.AddScoped<ClaveIntegracionService>();
+builder.Services.AddScoped<IntegracionTurnosService>();
 builder.Services.AddScoped<ServicioService>();
 builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<TurnoService>(sp =>

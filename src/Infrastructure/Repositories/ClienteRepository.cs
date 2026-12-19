@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using TurneroApp.Application.DTOs.Cliente;
 using TurneroApp.Application.Interfaces;
@@ -32,7 +31,10 @@ public class ClienteRepository : GenericRepository<Cliente>, IClienteRepository
 
     public Task<List<Cliente>> BuscarPorTelefonoFlexibleAsync(Guid sucursalId, string ultimosDiez) =>
         _dbSet
-            .Where(c => c.SucursalId == sucursalId && Regex.Replace(c.Telefono, "[^0-9]", "").EndsWith(ultimosDiez))
+            // Npgsql no traduce Regex.Replace: se sacan a mano los separadores habituales
+            .Where(c => c.SucursalId == sucursalId &&
+                        c.Telefono.Replace(" ", "").Replace("-", "").Replace("+", "").Replace("(", "")
+                            .Replace(")", "").Replace(".", "").Replace("/", "").EndsWith(ultimosDiez))
             .ToListAsync();
 
     public async Task<Cliente?> BuscarPorEmailAsync(Guid sucursalId, string email)
