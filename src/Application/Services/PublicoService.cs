@@ -87,7 +87,7 @@ public class PublicoService
 
     /// <param name="fecha">Fecha en formato yyyy-MM-dd (hora local del negocio).</param>
     public async Task<List<SlotDisponibleDto>> ObtenerSlotsAsync(
-        string slug, DateOnly fecha, Guid servicioId)
+        string slug, DateOnly fecha, Guid servicioId, Guid? excluirTurnoId = null)
     {
         // 1. Configuración
         var sucursal = await _sucursalRepo.GetBySlugAsync(slug);
@@ -145,6 +145,7 @@ public class PublicoService
         var diaInicio = DateTime.SpecifyKind(fecha.ToDateTime(TimeOnly.MinValue), DateTimeKind.Unspecified);
         var diaFin    = DateTime.SpecifyKind(fecha.ToDateTime(TimeOnly.MaxValue), DateTimeKind.Unspecified);
         var turnosDelDia = (await _turnoRepo.GetActivosSucursalEnRangoAsync(sucursal.Id, diaInicio, diaFin))
+            .Where(t => t.Id != excluirTurnoId)   // al reprogramar, el propio turno no ocupa su horario
             .ToList();
 
         // Horarios y servicios por profesional (carga en batch — solo para usuarios reales)
