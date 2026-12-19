@@ -7,6 +7,8 @@ public interface IClienteRepository : IGenericRepository<Cliente>
 {
     Task<IEnumerable<Cliente>> GetBySucursalAsync(Guid sucursalId);
     Task<Cliente?> BuscarPorTelefonoAsync(Guid sucursalId, string telefono);
+    /// <summary>Clientes de la sucursal cuyo teléfono termina en esos 10 dígitos, ignorando espacios, guiones y prefijos.</summary>
+    Task<List<Cliente>> BuscarPorTelefonoFlexibleAsync(Guid sucursalId, string ultimosDiez);
     Task<Cliente?> BuscarPorEmailAsync(Guid sucursalId, string email);
     Task<IEnumerable<Cliente>> BuscarAsync(Guid sucursalId, string q, int max = 10);
 

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using TurneroApp.Application.DTOs.Cliente;
 using TurneroApp.Application.Interfaces;
@@ -28,6 +29,11 @@ public class ClienteRepository : GenericRepository<Cliente>, IClienteRepository
         return await _dbSet
             .FirstOrDefaultAsync(c => c.SucursalId == sucursalId && c.Telefono == telefono);
     }
+
+    public Task<List<Cliente>> BuscarPorTelefonoFlexibleAsync(Guid sucursalId, string ultimosDiez) =>
+        _dbSet
+            .Where(c => c.SucursalId == sucursalId && Regex.Replace(c.Telefono, "[^0-9]", "").EndsWith(ultimosDiez))
+            .ToListAsync();
 
     public async Task<Cliente?> BuscarPorEmailAsync(Guid sucursalId, string email)
     {
