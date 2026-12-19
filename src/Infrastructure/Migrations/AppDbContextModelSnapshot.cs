@@ -869,6 +869,10 @@ namespace TurneroApp.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CanalOrigen")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<Guid>("ClienteId")
                         .HasColumnType("uuid");
 

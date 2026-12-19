@@ -22,5 +22,8 @@ public class CreateTurnoDto
     [MaxLength(500)]
     public string? Observaciones { get; set; }
 
+    /// <summary>Canal del chat (solo para turnos con Origen = Chat).</summary>
+    public string? CanalOrigen { get; set; }
+
     // Origen se asigna server-side según el contexto (autenticado = Administrativo, anónimo = Web)
 }

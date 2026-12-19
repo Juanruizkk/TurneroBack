@@ -13,6 +13,8 @@ public class Turno
     public DateTime FechaHoraFin { get; set; }
     public EstadoTurno Estado { get; set; } = EstadoTurno.Pendiente;
     public OrigenTurno Origen { get; set; }
+    /// <summary>Canal del chat cuando Origen = Chat: "WhatsApp", "Instagram" o "Messenger".</summary>
+    public string? CanalOrigen { get; set; }
     public string? Observaciones { get; set; }
     public string TokenGestion { get; set; } = string.Empty;
     public decimal PrecioServicio { get; set; }

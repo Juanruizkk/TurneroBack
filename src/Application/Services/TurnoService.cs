@@ -262,7 +262,7 @@ public class TurnoService
         EstadoTurno estadoInicial;
         if (origen == OrigenTurno.Web && servicio.RequiereSena)
             estadoInicial = EstadoTurno.PendientePago;
-        else if (origen == OrigenTurno.Web && modo == ModoConfirmacionTurnos.Manual)
+        else if ((origen == OrigenTurno.Web || origen == OrigenTurno.Chat) && modo == ModoConfirmacionTurnos.Manual)
             estadoInicial = EstadoTurno.Pendiente;
         else
             estadoInicial = EstadoTurno.Confirmado;
@@ -278,6 +278,7 @@ public class TurnoService
             FechaHoraFin = fechaHoraFin,
             Estado = estadoInicial,
             Origen = origen,
+            CanalOrigen = dto.CanalOrigen,
             Observaciones = dto.Observaciones,
             TokenGestion = Guid.NewGuid().ToString("N"),
             PrecioServicio = servicio.Precio,

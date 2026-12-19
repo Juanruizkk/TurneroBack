@@ -33,6 +33,8 @@ public class TurnoConfiguration : IEntityTypeConfiguration<Turno>
             .IsRequired()
             .HasConversion<int>();
 
+        builder.Property(t => t.CanalOrigen).HasMaxLength(20);
+
         builder.Property(t => t.Observaciones)
             .HasMaxLength(1000);
 
